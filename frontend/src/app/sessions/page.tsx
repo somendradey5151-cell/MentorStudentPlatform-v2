@@ -38,6 +38,13 @@ export default function SessionsPage() {
   const [loading, setLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
 
+  // SEARCH AND SORT STATES
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortOrder, setSortOrder] = useState("az");
+
+  // LOAD MENTORS AND SESSIONS
+
   const loadData = useCallback(async (accessToken: string) => {
     try {
       const mentorResponse = await fetch(`${API}/auth/mentors`, {
@@ -69,11 +76,12 @@ export default function SessionsPage() {
     }
   }, []);
 
+  // INITIALIZE PAGE
+
   useEffect(() => {
     let active = true;
 
     async function initializePage() {
-      // Defer initialization until after the effect begins.
       await Promise.resolve();
 
       if (!active) return;
@@ -95,6 +103,35 @@ export default function SessionsPage() {
       active = false;
     };
   }, [router, loadData]);
+
+  // SEARCH AND SORT MENTORS
+
+  const filteredMentors = mentors
+    .filter((mentor) => {
+      const query = searchQuery.toLowerCase().trim();
+
+      if (!query) return true;
+
+      const searchableText = [
+        mentor.full_name,
+        mentor.email,
+        mentor.college || "",
+        mentor.education || "",
+        mentor.bio || "",
+        ...(mentor.skills || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return searchableText.includes(query);
+    })
+    .sort((a, b) => {
+      const comparison = a.full_name.localeCompare(b.full_name);
+
+      return sortOrder === "az" ? comparison : -comparison;
+    });
+
+  // BOOK SESSION
 
   async function bookSession(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -133,6 +170,7 @@ export default function SessionsPage() {
       }
 
       setMessage("Session booked successfully!");
+
       setTitle("");
       setDescription("");
       setScheduledAt("");
@@ -144,6 +182,8 @@ export default function SessionsPage() {
     }
   }
 
+  // LOADING SCREEN
+
   if (loading) {
     return (
       <main className="min-h-screen bg-white p-8 text-black">
@@ -152,11 +192,18 @@ export default function SessionsPage() {
     );
   }
 
+  // MAIN PAGE
+
   return (
     <main className="min-h-screen bg-white p-6 text-black">
       <div className="mx-auto max-w-5xl">
+
+        {/* HEADER */}
+
         <div className="mb-8 flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Mentorship Sessions</h1>
+          <h1 className="text-3xl font-bold">
+            Mentorship Sessions
+          </h1>
 
           <Link
             href="/dashboard"
@@ -166,12 +213,118 @@ export default function SessionsPage() {
           </Link>
         </div>
 
+        {/* MENTOR SEARCH AND SORT */}
+
         <section className="mb-10 rounded-lg border border-gray-300 p-6">
+
+          <h2 className="mb-5 text-xl font-semibold">
+            Find a Mentor
+          </h2>
+
+          <div className="grid gap-4 md:grid-cols-2">
+
+            {/* SEARCH */}
+
+            <div>
+              <label className="mb-2 block font-medium">
+                Search Mentors
+              </label>
+
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by name, skill, college..."
+                className="w-full rounded border border-gray-400 p-3"
+              />
+            </div>
+
+            {/* SORT */}
+
+            <div>
+              <label className="mb-2 block font-medium">
+                Sort Mentors
+              </label>
+
+              <select
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                className="w-full rounded border border-gray-400 p-3"
+              >
+                <option value="az">Name: A to Z</option>
+                <option value="za">Name: Z to A</option>
+              </select>
+            </div>
+
+          </div>
+
+          {/* SEARCH RESULTS */}
+
+          <div className="mt-5">
+
+            <p className="mb-3 text-sm text-gray-600">
+              {filteredMentors.length} mentor(s) found
+            </p>
+
+            {filteredMentors.length === 0 ? (
+              <p className="rounded bg-gray-100 p-4 text-gray-600">
+                No mentors found. Try another search.
+              </p>
+            ) : (
+              <div className="space-y-3">
+
+                {filteredMentors.map((mentor) => (
+                  <div
+                    key={mentor.id}
+                    className="rounded-lg border border-gray-300 p-4"
+                  >
+                    <h3 className="font-semibold text-lg">
+                      {mentor.full_name}
+                    </h3>
+
+                    <p className="text-sm text-gray-600">
+                      {mentor.email}
+                    </p>
+
+                    {mentor.college && (
+                      <p className="mt-1 text-sm text-gray-700">
+                        College: {mentor.college}
+                      </p>
+                    )}
+
+                    {mentor.skills && mentor.skills.length > 0 && (
+                      <p className="mt-1 text-sm text-gray-700">
+                        Skills: {mentor.skills.join(", ")}
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => setMentorId(String(mentor.id))}
+                      className="mt-3 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
+                    >
+                      Select Mentor
+                    </button>
+                  </div>
+                ))}
+
+              </div>
+            )}
+
+          </div>
+
+        </section>
+
+        {/* BOOKING FORM */}
+
+        <section className="mb-10 rounded-lg border border-gray-300 p-6">
+
           <h2 className="mb-5 text-xl font-semibold">
             Book a Session
           </h2>
 
           <form onSubmit={bookSession} className="space-y-4">
+
             <div>
               <label className="mb-1 block font-medium">
                 Select Mentor
@@ -183,7 +336,9 @@ export default function SessionsPage() {
                 className="w-full rounded border border-gray-400 p-3"
                 required
               >
-                <option value="">Choose a mentor</option>
+                <option value="">
+                  Choose a mentor
+                </option>
 
                 {mentors.map((mentor) => (
                   <option key={mentor.id} value={mentor.id}>
@@ -242,6 +397,7 @@ export default function SessionsPage() {
             >
               Book Session
             </button>
+
           </form>
 
           {message && (
@@ -249,9 +405,13 @@ export default function SessionsPage() {
               {message}
             </p>
           )}
+
         </section>
 
+        {/* BOOKED SESSIONS */}
+
         <section>
+
           <h2 className="mb-5 text-xl font-semibold">
             My Booked Sessions
           </h2>
@@ -262,6 +422,7 @@ export default function SessionsPage() {
             </p>
           ) : (
             <div className="space-y-4">
+
               {sessions.map((session) => (
                 <div
                   key={session.id}
@@ -299,11 +460,15 @@ export default function SessionsPage() {
                       Join session
                     </Link>
                   )}
+
                 </div>
               ))}
+
             </div>
           )}
+
         </section>
+
       </div>
     </main>
   );
