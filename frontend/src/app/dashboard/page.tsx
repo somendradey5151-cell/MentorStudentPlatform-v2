@@ -102,7 +102,7 @@ export default function DashboardPage() {
 
       <div className="mx-auto flex max-w-6xl items-center justify-between border-b border-gray-300 pb-5">
         <h1 className="text-2xl font-bold text-black">
-          MentorConnect
+          EduConnect
         </h1>
 
         <button

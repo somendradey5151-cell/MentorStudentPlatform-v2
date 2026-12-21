@@ -141,7 +141,7 @@ export default function Home() {
           <div>
 
             <p className="leading-8 text-black/60">
-              MentorConnect is a platform designed to bring students
+              EduConnect is a platform designed to bring students
               and mentors together. Students can discover mentors,
               request sessions and receive guidance. Mentors can
               share their knowledge and help students develop
@@ -308,7 +308,7 @@ export default function Home() {
           </p>
 
           <p className="text-sm text-black/50">
-            © 2026 MentorConnect
+            © 2026 EduConnect
           </p>
 
         </div>
