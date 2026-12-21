@@ -80,7 +80,7 @@ export default function Home() {
           <div className="max-w-3xl">
 
             <p className="mb-6 text-sm font-semibold uppercase tracking-widest text-blue-600">
-              Mentor Student Platform
+              EduConnect
             </p>
 
             <h1 className="text-5xl font-bold leading-tight md:text-7xl">
