@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mentor Student Platform",
+  title: "EduConnect",
   description: "A platform connecting mentors and students for learning and collaboration.",
 };
 
